@@ -399,7 +399,7 @@ const S={scenario:"Côte/Verger",avoid:true,altStab:true,bypass:false,projector:
 const BTN_OPTS=["Non défini","Ajouter un point","Recentrer la nacelle","Incliner vers le bas/Recentrer la nacelle","Agrandir/Réduire les paramètres de tâche","Commutateur de projecteur","Évitement d’obstacles","Point de repère (Levage manuel)","Sélectionner le prochain Point de repère (Levage manuel)","Point de consigne A (itinéraire A-B)","Point de consigne B (itinéraire A-B)","Changer de mode de vol","Pulvérisation"];
 const ERRS=[];
 const st={models:[],screen:"android",mode:"manual",mplus:"M+",mtab:"Vol",panel:false,cap:true,camMain:false,lp:null,
- man:{speed:18,height:3,spacing:7.5,rate:3.75,pest:18,drop:320,slow:false,slowH:2},
+ man:{speed:50,height:3,spacing:7.5,rate:3.75,pest:18,drop:320,slow:false,slowH:2},
  ov:null,setTab:"vol",sub:[],modal:null,toast:null,dd:null,health:null,notifTab:"Non lu",tmTab:"Local",
  r:{view:"list",lt:"Tâche",tasks:[],sel:null,plan:null,pt:"limite",ptab:"Basique",adj:null,adjD:0,inv:null,itab:"Tâche"}};
 let view={cx:0,cy:0,z:1.2};addEventListener("DOMContentLoaded",()=>{});
@@ -939,7 +939,7 @@ const A={
   r.view="plan";r.pt="limite";r.ptab="Basique";r.adj=null;st.lp=null;st.panel=true;dirty=true;render();scrollPtl();toast("Planning on low-precision map, please be aware of the risk of route deviation.",2400)},
  rEdit(){const r=st.r,t=r.tasks.find(t=>t.id===r.sel);if(!t)return;r.plan=JSON.parse(JSON.stringify(t.plan));r.plan.edit=t.id;r.plan.curObs=null;r.plan.curNsz=null;r.view="plan";r.adj=null;st.lp=null;dirty=true;render();scrollPtl()},
  rInvoke(){const r=st.r,t=r.tasks.find(t=>t.id===r.sel);if(!t)return;const pr=r.lt==="En cours"&&t.prog?t.prog:null;
-  r.inv={id:t.id,plan:t.plan,rate:30,drop:320,speed:18,height:3,spacing:t.plan.spacing,slow:false,slowH:2,...(pr?pr.inv:{}),bp:pr?pr.bp:null,trail:pr?pr.trail.slice():[]};
+  r.inv={id:t.id,plan:t.plan,rate:30,drop:320,speed:50,height:3,spacing:t.plan.spacing,slow:false,slowH:2,...(pr?pr.inv:{}),bp:pr?pr.bp:null,trail:pr?pr.trail.slice():[]};
   if(pr)toast("Reprise de la tâche en cours ("+pr.pct+" %) : appuie sur Reprendre",2200);r.view="task";r.itab="Tâche";st.lp=null;dirty=true;render()},
  rCancelSel(){st.r.sel=null;dirty=true;render()},
  rSel(v){st.r.sel=+v;const t=st.r.tasks.find(t=>t.id===+v);if(t){const c=centroid(t.plan.boundary);view.cx=c[0];view.cy=c[1]}dirty=true;render()},
@@ -1109,7 +1109,7 @@ function rMain(){const r=st.r;let h=rTop();const lx=leftWidth();
 <button class="radbtn ${S.altStab?"":"off"}" style="left:362px;top:748px" data-a="radTog" data-v="altStab" aria-label="Stabilisation de l’altitude"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="13" cy="6" r="3" fill="#fff"/><path d="M5 15c4 3 12 3 16 0M3 20c5 4 15 4 20 0"/></svg></button>
 <button class="radbtn ${S.bypass?"":"off"}" style="left:536px;top:748px" data-a="radTog" data-v="bypass" aria-label="Contournement d’obstacles"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3v8M9 8l4 4 4-4"/><path d="M4 18c3-5 6-5 9 0s6 5 9 0"/><path d="M19 14l3 4-4 1"/></svg></button>
 <div class="tele"><div><small>Hauteur<br>au-dessus des<br>cultures</small><b><span id="t_alt">0,0</span> <i>m</i></b></div><div><small>Vitesse</small><b><span id="t_spd">0.0</span> <i>km/h</i></b></div><div><small>Distance</small><b><span id="t_dist">S/O</span> <i>m</i></b></div><div><small>débit</small><b><span id="t_flow">0.0</span> <i>L/Min</i></b></div></div>`;
- h+=`<div class="nop" style="position:absolute;right:${st.mode==="manual"?210:170}px;bottom:2px;font-size:11px;color:#fffd;text-shadow:0 1px 2px #000;z-index:2">${GEO.ok===false?"Carte simulée · version 25/11 frein 5 m":"© IGN – Géoplateforme · "+GEO.place}</div>`;
+ h+=`<div class="nop" style="position:absolute;right:${st.mode==="manual"?210:170}px;bottom:2px;font-size:11px;color:#fffd;text-shadow:0 1px 2px #000;z-index:2">${GEO.ok===false?"Carte simulée":"© IGN – Géoplateforme · "+GEO.place}</div>`;
  const rb=st.mode==="route"&&r.view!=="list"?362:20;h+=`<button class="wbtn" style="right:${rb}px;top:112px;width:52px;height:52px;border-radius:26px" data-a="search" aria-label="Rechercher un lieu"><svg width="24" height="24" viewBox="0 0 20 20" fill="none" stroke="#222" stroke-width="2.2"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg></button><button class="wbtn" style="right:${rb}px;top:172px;width:52px;height:52px;border-radius:26px" data-a="layers" aria-label="Couches de carte"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>${GEO.ok===false?`<button class="wbtn" style="right:${rb===20?82:rb}px;top:${rb===20?112:232}px;width:52px;height:52px;border-radius:26px;${st.moveTruck?"background:var(--g);":""}" data-a="moveTruck" aria-label="Déplacer le camion et l’aire de décollage"><svg width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="${st.moveTruck?"#fff":"#222"}" stroke-width="2"><rect x="1" y="5" width="15" height="10" rx="1"/><path d="M16 8h6l4 4v3h-10z"/><circle cx="6" cy="17" r="2.4" fill="${st.moveTruck?"#19ae5d":"#fff"}"/><circle cx="21" cy="17" r="2.4" fill="${st.moveTruck?"#19ae5d":"#fff"}"/></svg></button>`:""}`;
  const s=scaleVal(),info=st.mode==="route"&&r.view!=="list";h+=`<div class="scale" style="right:${info?300:20}px">${s.m}m<i style="width:${s.px}px;margin-left:auto"></i></div>`;
  if(st.mode==="manual"){const mp=st.mplus==="M+"&&flying(),mt=DR.mt&&!DR.mt.ended;
@@ -1360,9 +1360,8 @@ ${[["tasks","Gestion des tâches"],["health","Santé de l’appareil"],["device"
 <button class="chipbtn" style="margin-top:10px" data-a="myPos">◎ Ma position</button>
 <div style="margin-top:10px;max-height:330px;overflow-y:auto">${r==="…"?`<p style="color:#888">Recherche…</p>`:r==="err"?`<p style="color:var(--red);font-size:16px">Recherche impossible ici (réseau bloqué dans l’aperçu Claude). Tu peux saisir des coordonnées « lat, lon ».</p>`:Array.isArray(r)?(r.length?r.map((x,i)=>`<button class="kv" style="width:100%;text-align:left;font-size:18px" data-a="pickRes" data-v="${i}">${x.label}</button>`).join(""):`<p style="color:#888">Aucun résultat</p>`):""}</div></div>`}
  if(o==="layers")return `<div class="dim" data-a="close" style="background:transparent"></div><div class="pop" style="right:84px;top:160px;width:330px"><h5>Couches</h5>
-<div class="opt">${[["Satellite","Photo aérienne"],["Standard","Plan IGN"]].map(([k,t])=>`<button class="${S.mapType===k?"on":""}" data-a="lset" data-v="${k}">${t}</button>`).join("")}</div>
-<div class="lbl" style="font-size:18px"><span>Parcelles PAC (RPG)</span>${tg("rpg",S,"ltog")}</div><div class="lbl" style="font-size:18px"><span>Cadastre</span>${tg("cad",S,"ltog")}</div>
-<p style="font-size:13px;color:#888;margin:12px 0 0;line-height:1.4">Source : IGN Géoplateforme (licence ouverte). Parcelles visibles en zoomant.</p></div>`;
+<div class="opt">${[["Satellite","Photo aérienne"],["Standard","Plan"]].map(([k,t])=>`<button class="${S.mapType===k?"on":""}" data-a="lset" data-v="${k}">${t}</button>`).join("")}</div>
+</div>`;
  if(o&&o.startsWith("pop:"))return `<div class="dim" data-a="close" style="background:transparent"></div>`+rPop(o.slice(4));
  return ""}
 
@@ -1448,7 +1447,7 @@ ${row("Réseau de données mobile",chev,"","sub","net")}${row("Paramètres du ca
  ecran:()=>["Paramètres de l’écran",`
 <div class="row"><div class="t">Type de carte</div><div style="display:flex;gap:14px;margin-top:12px">${["Standard","Satellite"].map(t=>`<button data-a="set" data-k="mapType" data-v="${t}" style="flex:1;text-align:center;font-size:18px;color:${S.mapType===t?"var(--g)":"#333"}"><div style="height:70px;border-radius:6px;margin-bottom:6px;box-shadow:${S.mapType===t?"0 0 0 3px var(--g)":"none"};background:${t==="Standard"?"linear-gradient(135deg,#e8ede4 40%,#cfe6c6 40% 60%,#f5f5f2 60%)":"linear-gradient(135deg,#4e6432,#7f8d49 50%,#2f4422)"}"></div>${t}</button>`).join("")}</div></div>
 <div class="row"><div class="t"><span style="color:var(--g)">Carte HD superposée</span><span style="color:var(--g);font-size:17px">Carte du compte personnel</span></div></div>
-${row("Parcelles agricoles (RPG / PAC)",tg("rpg"),"Contours des îlots et parcelles déclarés à la PAC, visibles à partir d’un zoom moyen")}${row("Cadastre",tg("cad"),"Limites cadastrales, visibles en zoom rapproché")}
+
 ${row("Relief du terrain (3D)",sg("relief",["Plat","Léger","Marqué"]),"Collines et vallons. Le drone suit le terrain comme avec le radar de suivi de terrain")}${row("Qualité graphique (3D)",sg("gfx",["Basse","Haute"]),"Basse : sans ombres, cultures moins denses et image allégée, pour les tablettes peu puissantes")}${row("Faire pivoter la carte",tg("rotMap"))}${row("Traj. vol des 3 derniers jours",tg("traj3"))}${row("Afficher les champs à proximité",tg("nearby"))}${row("Visualisation de la trajectoire (M+)",tg("trajM"),"Lorsque cette option est activée et en mode M+, l’itinéraire de vol visualisé s’affiche des deux côtés de l’appareil en fonction de l’espacement d’itinéraire défini")}
 <div class="row"><div class="t">Vue caméra</div><div style="display:flex;gap:12px;margin-top:12px">${["Horizon","Directionnel","Grille"].map(t=>`<button data-a="set" data-k="camView" data-v="${t}" style="flex:1;font-size:18px;color:${S.camView===t?"var(--g)":"#333"}"><div style="height:66px;border-radius:6px;margin-bottom:6px;box-shadow:${S.camView===t?"0 0 0 3px var(--g)":"none"};background:linear-gradient(#9cc4e4 45%,#6d9a4a 45%)"></div>${t}</button>`).join("")}</div></div>
 ${row("Ombre de l’appareil AR",tg("arShadow"),"Affiche l’ombre AR de l’appareil dans la vue caméra lorsque l’appareil s’approche du sol")}
@@ -1517,7 +1516,7 @@ A.m_ok=function(){const m=st.modal,inp=$("#minp"),val=inp?inp.value:undefined;st
 
 /* ================= démarrage ================= */
 /* ================= carte IGN en direct (Géoplateforme) ================= */
-const GEO={lat:48.3335,lon:5.4805,ok:null,fails:0,cors:true,place:"Aillianville (52)"};
+const GEO={lat:48.3335,lon:5.4805,ok:false,fails:0,cors:true,place:"Aillianville (52)"};
 const RE=6378137,D2R=Math.PI/180;
 function ll2loc(lat,lon,o=GEO){return [(lon-o.lon)*D2R*RE*Math.cos(o.lat*D2R),-(lat-o.lat)*D2R*RE]}
 function loc2ll(x,y,o=GEO){return [o.lat-y/RE/D2R,o.lon+x/(RE*Math.cos(o.lat*D2R))/D2R]}
@@ -1569,7 +1568,7 @@ function thin(t,max){if(!Array.isArray(t)||t.length<=max)return t;const k=Math.c
 function slimTasks(){return st.r.tasks.map(t=>{const c={...t,plan:{...t.plan}};if(c.plan.mtrail)c.plan.mtrail=thin(c.plan.mtrail,600);if(c.trail)c.trail=thin(c.trail,600);if(c.prog)c.prog={...c.prog,trail:thin(c.prog.trail,1500)};return c})}
 function exSave(){if(!EX.on)return null;const fi=EX.id>=3?-EX.id:FIELDS.indexOf(EX.f);return{...EX,act:false,f:fi,poles:EX.poles,bt:0,home:[HOME.x,HOME.y,TRUCK.a]}}
 function saveLocal(){try{localStorage.setItem("rcAgras",JSON.stringify({models:st.models,geo:{lat:GEO.lat,lon:GEO.lon,place:GEO.place},tasks:slimTasks(),mapType:S.mapType,rpg:S.rpg,cad:S.cad,ex:exSave(),joyInv:S.joyInv}))}catch(e){}}
-function loadLocal(){try{const v=JSON.parse(localStorage.getItem("rcAgras")||"null");if(!v)return;Object.assign(GEO,v.geo||{});if(Array.isArray(v.tasks))st.r.tasks=v.tasks;if(Array.isArray(v.models))st.models=v.models;["mapType","rpg","cad","joyInv"].forEach(k=>{if(k in v)S[k]=v[k]});if(v.ex&&v.ex.on&&(v.ex.f===-3?PAIR:v.ex.f===-4?PIVOT:FIELDS[v.ex.f])){EX={...v.ex,f:v.ex.f===-3?PAIR:v.ex.f===-4?PIVOT:FIELDS[v.ex.f],t0:performance.now()-(v.ex.el||0)};if(v.ex.home){placeBase(v.ex.home[0],v.ex.home[1],v.ex.home[2],false);DR.x=HOME.x;DR.y=HOME.y}setTimeout(()=>toast("Exercice "+EX.id+" en attente : reprends-le depuis l’appli Exercices",2400),800)}}catch(e){}}
+function loadLocal(){try{const v=JSON.parse(localStorage.getItem("rcAgras")||"null");if(!v)return;Object.assign(GEO,v.geo||{});GEO.ok=false;if(Array.isArray(v.tasks))st.r.tasks=v.tasks;if(Array.isArray(v.models))st.models=v.models;["mapType","rpg","cad","joyInv"].forEach(k=>{if(k in v)S[k]=v[k]});if(v.ex&&v.ex.on&&(v.ex.f===-3?PAIR:v.ex.f===-4?PIVOT:FIELDS[v.ex.f])){EX={...v.ex,f:v.ex.f===-3?PAIR:v.ex.f===-4?PIVOT:FIELDS[v.ex.f],t0:performance.now()-(v.ex.el||0)};if(v.ex.home){placeBase(v.ex.home[0],v.ex.home[1],v.ex.home[2],false);DR.x=HOME.x;DR.y=HOME.y}setTimeout(()=>toast("Exercice "+EX.id+" en attente : reprends-le depuis l’appli Exercices",2400),800)}}catch(e){}}
 setInterval(()=>{if(st.screen==="main"){if(EX.on)EX.el=performance.now()-EX.t0;saveLocal()}},15000);
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="sq")A.doSearch()});
 /* ================= vol simulé ================= */
